@@ -1,0 +1,48 @@
+{
+ "_nota": "Tiempos en segundos sobre la grabación original de Fathom. Los minutos vienen de la transcripción; se ajustan +-2 s al ver el video.",
+ "intro": [
+  "# Así es una",
+  "# sesión de diagnóstico",
+  "Grabaciones reales con mis clientes"
+ ],
+ "cortes": [
+  {
+   "archivo": "roger.mp4",
+   "fathom": "https://fathom.video/calls/917188214",
+   "desde": 666,
+   "hasta": 686,
+   "titulo": "DIAGNÓSTICO · ANUNCIOS",
+   "resumen": "La estructura de campaña que sí funciona"
+  },
+  {
+   "archivo": "shopify.mp4",
+   "fathom": "https://fathom.video/calls/914135699",
+   "desde": 1040,
+   "hasta": 1060,
+   "titulo": "DIAGNÓSTICO · EMBUDO",
+   "resumen": "141 visitas, 4 ventas: falla la página"
+  },
+  {
+   "archivo": "shopify.mp4",
+   "fathom": "https://fathom.video/calls/914135699",
+   "desde": 1320,
+   "hasta": 1338,
+   "titulo": "DIAGNÓSTICO · PÁGINA",
+   "resumen": "Botón de compra visible de principio a fin"
+  },
+  {
+   "archivo": "sandra.mp4",
+   "fathom": "https://fathom.video/calls/908517415",
+   "desde": 1100,
+   "hasta": 1120,
+   "titulo": "DIAGNÓSTICO · WHATSAPP",
+   "resumen": "Mensajes largos = ventas perdidas"
+  }
+ ],
+ "outro": [
+  "# Tu diagnóstico",
+  "# es GRATIS",
+  "Anuncios · Campañas · Página · Cierre",
+  "Respóndeme y agendamos tu sesión"
+ ]
+}
