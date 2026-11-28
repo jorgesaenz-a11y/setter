@@ -88,7 +88,7 @@ HTML = r'''<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name
 <style>
 :root{--bg:#0b0d10;--p1:#14171c;--p2:#1b1f26;--p3:#232833;--ln:#2b313c;--tx:#e8ecf1;--mu:#8a93a2;--ac:#2dd4bf;--y:#ffd23f;--red:#ff4d5e;--pps:40px}
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:13px/1.45 system-ui,Segoe UI,sans-serif;overflow:hidden}
-.app{display:grid;grid-template-rows:44px 1fr 392px;height:100vh}
+.app{display:grid;grid-template-rows:44px 1fr 428px;height:100vh}
 .top{display:flex;align-items:center;gap:14px;padding:0 16px;background:var(--p1);border-bottom:1px solid var(--ln)}
 .top b{font-size:14px}.top .dot{width:10px;height:10px;border-radius:3px;background:var(--ac)}
 .top .r{margin-left:auto;color:var(--mu);font-size:12px}.top .r i{color:#3fb950;font-style:normal}
@@ -119,6 +119,7 @@ HTML = r'''<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name
 .ruler{height:28px;position:relative;border-bottom:1px solid var(--ln);cursor:pointer;background:var(--p2)}
 .tick{position:absolute;top:0;height:100%;border-left:1px solid #39414d;font-size:10px;color:var(--mu);padding-left:3px}
 .tick.s{height:30%;top:70%}
+.clip.mus{background:linear-gradient(90deg,#3b2a6b,#5a3d9e);color:#e9ddff;top:4px;bottom:4px}
 .track{position:relative;height:var(--h);border-bottom:1px solid var(--ln)}
 .clip{position:absolute;top:4px;bottom:4px;border-radius:6px;overflow:hidden;cursor:pointer;border:2px solid transparent;transition:filter .1s}
 .clip:hover{filter:brightness(1.15)}.clip.sel{border-color:#fff;box-shadow:0 0 0 2px var(--ac)}
@@ -146,9 +147,9 @@ HTML = r'''<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name
   <span class="tc"><b id="cur">00:00.0</b> / <span id="tot"></span></span></div></div>
  <div class="props" id="props"></div>
 </div>
-<div class="tl" style="--h:52px"><div class="heads"><div class="head">T Texto</div><div class="head">≡ Subtítulos</div><div class="head">✦ Efectos</div><div class="head" style="height:76px">▣ Video</div><div class="head">♪ Audio</div><div class="head" style="height:40px">♫ Sonidos</div></div>
+<div class="tl" style="--h:52px"><div class="heads"><div class="head">T Texto</div><div class="head">≡ Subtítulos</div><div class="head">✦ Efectos</div><div class="head" style="height:76px">▣ Video</div><div class="head">♪ Audio</div><div class="head" style="height:40px">♫ Sonidos</div><div class="head" style="height:36px">♬ Música</div></div>
  <div class="scroll" id="scroll"><div class="inner" id="inner"><div class="ruler" id="ruler"></div>
-  <div class="track t" id="trT"></div><div class="track s" id="trS"></div><div class="track fx" id="trF"></div><div class="track v" id="trV" style="height:76px"></div><div class="track a" id="trA"></div><div class="track x" id="trX" style="height:40px"></div>
+  <div class="track t" id="trT"></div><div class="track s" id="trS"></div><div class="track fx" id="trF"></div><div class="track v" id="trV" style="height:76px"></div><div class="track a" id="trA"></div><div class="track x" id="trX" style="height:40px"></div><div class="track x" id="trM" style="height:36px"></div>
   <div class="ph" id="ph"></div></div></div></div>
 </div>
 <script>
@@ -165,7 +166,7 @@ $("medios").innerHTML=D.medios.map(m=>`<div class="media"><div class="ic">▶</d
  `<div class="media"><div class="ic">T</div><div><b>Arial Black · Segoe UI Black</b><small>subtítulos blancos (palabra actual en amarillo) · títulos amarillo #FFD23F</small></div></div>`;
 function clip(tr,t0,d,cls,html,n,style=""){const e=document.createElement("div");e.className="clip "+cls;e.dataset.n=n;e.dataset.t0=t0;e.dataset.d=d;e.style.cssText=style;e.innerHTML=html;e.title=e.textContent;$(tr).appendChild(e);return e}
 function build(){
- ["trT","trS","trF","trV","trA","trX","ruler"].forEach(i=>$(i).innerHTML="");
+ ["trT","trS","trF","trV","trA","trX","trM","ruler"].forEach(i=>$(i).innerHTML="");
  const P=pps(); root.style.setProperty("--pps",P+"px");
  for(let s=0;s<=D.total+3;s+=1){const k=document.createElement("div");k.className="tick"+(s%5?" s":"");k.style.left=s*P+"px";if(s%5===0)k.textContent=fmt(s).slice(0,5);$("ruler").appendChild(k)}
  D.piezas.forEach(p=>{
@@ -188,6 +189,7 @@ function build(){
  });
  const nm={whoosh:"whoosh",pop:"pop",pop2:"pop",ding:"ding"};
  D.sfx.forEach(([t,k])=>{clip("trX",t,0.3,k==="whoosh"?"wh":"",nm[k],pieceAt(t),`left:${t*P}px`)});
+ clip("trM",0,D.total,"mus","♬ Música de fondo · base lo-fi 96 BPM (Am–F–C–G) · baja sola cuando hablan · se desvanece al final",0,`left:0;width:${D.total*P}px`);
  document.querySelectorAll(".clip").forEach(e=>e.onclick=ev=>{ev.stopPropagation();vid.currentTime=+e.dataset.t0+0.05;select(+e.dataset.n)});
  select(cur, true);
 }
@@ -200,7 +202,7 @@ function select(n,force){if(n===cur&&!force&&document.querySelector(".clip.sel")
   <div class="row"><span>Minuto original</span><span>${mmss(p.desde)} → ${mmss(p.hasta)}</span></div>
   <div class="row"><span>En el video final</span><span>${mmss(p.t0)} → ${mmss(p.t0+p.d)}</span></div>
   <div class="row"><span>Duración</span><span>${p.d.toFixed(1)} s</span></div>
-  <div style="margin-top:10px"><span class="tag">Difuminado ×${p.zonas}</span><span class="tag">Silencios y muletillas cortados: ${p.original}s → ${(p.d-D.T-0.1).toFixed(1)}s</span><span class="tag">Zoom en ${p.saltos} salto(s)</span><span class="tag">Subtítulos palabra por palabra</span><span class="tag">Título con deslizamiento</span><span class="tag">Transición: ${p.trans}</span><span class="tag">Sonidos: whoosh + pop</span><span class="tag">Volumen −15 LUFS</span></div>
+  <div style="margin-top:10px"><span class="tag">Difuminado ×${p.zonas}</span><span class="tag">Silencios y muletillas cortados: ${p.original}s → ${(p.d-D.T-0.1).toFixed(1)}s</span><span class="tag">Zoom en ${p.saltos} salto(s)</span><span class="tag">Subtítulos palabra por palabra</span><span class="tag">Título con deslizamiento</span><span class="tag">Transición: ${p.trans}</span><span class="tag">Sonidos: whoosh + pop</span><span class="tag">Música de fondo con ducking</span><span class="tag">Volumen −15 LUFS</span></div>
   <div class="quote">“${esc(p.texto)}”</div>
   <div class="cap">Cuadro original · en rojo, las zonas difuminadas</div><img src="${p.zona}?v=${D.ver}">`}
  else{h=`<h2>${esc(p.nombre)}</h2><div class="sub">Tarjeta de texto</div>

@@ -226,6 +226,14 @@ args, fc = [], ""
 for pc in pieces: args += ["-i", pc[1]]
 N = len(pieces)
 args += ["-i", "sfx.wav", "-f", "lavfi", "-i", f"color=c=0xFFD23F:s={W}x12:r={FPS}:d={TOTAL:.3f}"]
+# música de fondo: la de cortes.json ("musica": "archivo.mp3") o una base compuesta por musica.py
+mus = cfg.get("musica")
+if mus: mus = os.path.abspath(os.path.join(src, mus))
+else:
+    mus = os.path.join(tmp, "musica.wav")
+    subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "musica.py"), f"{TOTAL + 1:.2f}", mus], check=True)
+args += ["-stream_loop", "-1", "-i", mus]
+MUS_VOL = cfg.get("musica_volumen", 0.30)
 pv = "[0:v]"
 for k in range(1, N):
     fc += f"{pv}[{k}:v]xfade=transition={TRANS[(k - 1) % len(TRANS)]}:duration={T}:offset={starts[k]:.3f}[xv{k}];"
@@ -238,7 +246,13 @@ pa = "[voz]"
 fc += (f"{pv}drawbox=x=0:y={H-12}:w={W}:h=12:color=black@0.45:t=fill[pb];"
        f"[pb][{N+1}:v]overlay=x='-w+w*t/{TOTAL:.3f}':y={H-12}:eval=frame:shortest=1[pv];"
        f"[pv]ass=subs.ass:fontsdir='{FONTS}',format=yuv420p[v];"
-       f"[{N}:a]aformat=channel_layouts=stereo,volume=0.9[fx];{pa}[fx]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[a]")
+       f"[{N}:a]aformat=channel_layouts=stereo,volume=0.9[fx];"
+       f"{pa}aformat=channel_layouts=stereo,asplit[voz1][vsc];"
+       # la música baja sola cuando alguien habla (ducking) y se desvanece al final
+       f"[{N+2}:a]aformat=sample_rates={SR}:channel_layouts=stereo,atrim=0:{TOTAL:.3f},volume={MUS_VOL},"
+       f"afade=t=in:d=0.4,afade=t=out:st={TOTAL-2.5:.3f}:d=2.5[m0];"
+       f"[m0][vsc]sidechaincompress=threshold=0.015:ratio=6:attack=25:release=450[mus];"
+       f"[voz1][fx][mus]amix=inputs=3:duration=first:normalize=0,alimiter=limit=0.95[a]")
 run([*args, "-filter_complex", fc, "-map", "[v]", "-map", "[a]", "-t", f"{TOTAL:.3f}", *VID, *AUD, "-movflags", "+faststart", out], cwd=tmp)
 print(f"Listo: {out} ({probe(out):.1f} s, {os.path.getsize(out)/1e6:.1f} MB)")
 
